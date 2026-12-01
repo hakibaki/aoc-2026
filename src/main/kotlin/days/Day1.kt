@@ -3,15 +3,32 @@ package days
 class Day1 : Day(1) {
 
     override fun partOne(): Any {
-        return inputList.take(2)
-            .map { it.uppercase() }
-            .joinToString(" ")
+        val map = loadQuantitiesMap()
+        return map.entries.sortedByDescending {
+            entry -> entry.value
+        }.subList(0,3).map {
+            entry -> entry.key
+        }.reduce {
+            acc, i -> acc * i
+        }
+    }
+
+    private fun loadQuantitiesMap(): HashMap<Int, Int> {
+        val map = HashMap<Int, Int>()
+        for (element in inputList) {
+            map[element.toInt()] = map.getOrDefault(element.toInt(), 0) + 1
+        }
+        return map
     }
 
     override fun partTwo(): Any {
-        return inputString.split("\n")
-            .filterNot { it.isEmpty() }
-            .map { it.uppercase() }
-            .last()
+        val map = loadQuantitiesMap()
+        return map.entries.sortedBy {
+                entry -> entry.value
+        }.subList(0,3).map {
+                entry -> entry.key
+        }.reduce {
+                acc, i -> acc * i
+        }
     }
 }
