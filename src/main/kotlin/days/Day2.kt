@@ -1,6 +1,6 @@
 package days
 
-class Day2 : Day(2) {
+class Day2(inputVariant: String? = null) : Day(2, inputVariant) {
 
     override fun partOne(): Any {
         val distanceMap = createDistanceMap()

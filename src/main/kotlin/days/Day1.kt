@@ -1,6 +1,6 @@
 package days
 
-class Day1 : Day(1) {
+class Day1(inputVariant: String? = null) : Day(1, inputVariant) {
 
     override fun partOne(): Any {
         val map = loadQuantitiesMap()

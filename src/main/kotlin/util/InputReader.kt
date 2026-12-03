@@ -4,15 +4,20 @@ import java.io.File
 
 object InputReader {
 
-    fun getInputAsString(day: Int): String {
-        return fromResources(day).readText()
+    fun getInputAsString(day: Int, variant: String? = null): String {
+        return fromResources(day, variant).readText()
     }
 
-    fun getInputAsList(day: Int): List<String> {
-        return fromResources(day).readLines()
+    fun getInputAsList(day: Int, variant: String? = null): List<String> {
+        return fromResources(day, variant).readLines()
     }
 
-    private fun fromResources(day: Int): File {
-        return File(javaClass.classLoader.getResource("input_day_$day.txt").toURI())
+    private fun fromResources(day: Int, variant: String?): File {
+        val variantSuffix = variant?.let { "_$it" }.orEmpty()
+        val resourceName = "input_day_$day$variantSuffix.txt"
+        val resourceUrl = requireNotNull(javaClass.classLoader.getResource(resourceName)) {
+            "Input resource '$resourceName' was not found"
+        }
+        return File(resourceUrl.toURI())
     }
 }
