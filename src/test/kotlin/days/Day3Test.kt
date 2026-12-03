@@ -28,4 +28,14 @@ class Day3Test {
         val partTwo = day.partTwo()
         assertThat(partTwo, `is`(196))
     }
+
+    @Test
+    fun testPartTwoRotation(){
+        assertThat(Day3("rotation1").partTwo(), `is`(5))
+    }
+
+    @Test
+    fun testPartTwoRotation2(){
+        assertThat(Day3("rotation2").partTwo(), `is`(6))
+    }
 }

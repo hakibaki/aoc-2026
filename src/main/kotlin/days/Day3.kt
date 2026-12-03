@@ -43,11 +43,30 @@ class Day3(inputVariant: String? = null) : Day(3, inputVariant) {
                     for (squareSize in 1..< maxSquareSize(rowIndex, columnIndex, grid.size)) {
                         if (grid[rowIndex][columnIndex + squareSize] == '#' &&
                             grid[rowIndex + squareSize][columnIndex] == '#' &&
-                            grid[rowIndex + squareSize][columnIndex + squareSize] == '#')
+                            grid[rowIndex + squareSize][columnIndex + squareSize] == '#') {
+
                             totalSquares++
+                        } else {
+                            //check if it's part of rotated square
+                        }
+                    }
+                    //find possible rotated squares
+                    for (squareSize in 2 ..<grid.size) {
+                        for (rotation in 1..<squareSize) {
+                            //check for boundary violations
+                            if(rowIndex + rotation >= grid.size) continue
+                            if(rowIndex + squareSize - rotation < 0) continue
+                            if(rowIndex + squareSize >= grid.size) continue
+                            if(columnIndex + squareSize - rotation < 0) continue
+                            if(columnIndex + squareSize - rotation >= grid.size) continue
+                            if(columnIndex - rotation < 0) continue
 
-                        //TODO: find possible rotated squares
-
+                            if (grid[rowIndex][columnIndex] == '#' &&
+                                grid[rowIndex + rotation][columnIndex + squareSize - rotation] == '#' &&
+                                grid[rowIndex + squareSize][columnIndex + squareSize - rotation - rotation] == '#' &&
+                                grid[rowIndex + squareSize - rotation][columnIndex - rotation] == '#')
+                                totalSquares++
+                        }
                     }
                 }
             }
