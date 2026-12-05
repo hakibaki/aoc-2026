@@ -13,7 +13,7 @@ class Day4(inputVariant: String? = null) : Day(4, inputVariant) {
         val numberOfUniqueCharacters = barcode.filter { it != '?' }.toSet().size
         if(numberOfUniqueCharacters <= 1 ) return 1
         for (instructionLength in numberOfUniqueCharacters..barcode.length) {
-            var matchesInstruction = true
+            var instructionIsPossible = true
 
             for (offset in 0 until instructionLength) {
                 var expectedCharacter: Char? = null
@@ -24,15 +24,15 @@ class Day4(inputVariant: String? = null) : Day(4, inputVariant) {
                     if (expectedCharacter == null) {
                         expectedCharacter = character
                     } else if (character != expectedCharacter) {
-                        matchesInstruction = false
+                        instructionIsPossible = false
                         break
                     }
                 }
 
-                if (!matchesInstruction) break
+                if (!instructionIsPossible) break
             }
 
-            if (matchesInstruction) return instructionLength
+            if (instructionIsPossible) return instructionLength
         }
         return barcode.length
     }
