@@ -39,7 +39,6 @@ class Day4(inputVariant: String? = null) : Day(4, inputVariant) {
 
     override fun partTwo(): Any {
         val barcode = inputList.reduce { acc, string -> acc + string  }
-        println("barcode: $barcode")
         return findSmallestPossibleInstruction(barcode)
     }
 
