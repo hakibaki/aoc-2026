@@ -5,119 +5,67 @@ class Day9(inputVariant: String? = null) : Day(9, inputVariant) {
     private val grid: Array<CharArray> = inputList.map { it.toCharArray() }.toTypedArray()
 
     override fun partOne(): Any {
-        val currentGrid = grid.map { it.copyOf() }.toTypedArray()
-        printGrid(currentGrid)
-        var anythingFixed = false
+        val repairedGrid = grid.map { it.copyOf() }.toTypedArray()
+        printGrid(repairedGrid)
+        repairDamagedTraces(repairedGrid)
+        printGrid(repairedGrid)
+        return calculatePrintTime(repairedGrid)
+    }
+
+    private fun repairDamagedTraces(currentGrid: Array<CharArray>) {
+        var anythingFixed: Boolean
         do {
             anythingFixed = false
             currentGrid.forEachIndexed { rowIndex, row ->
                 row.forEachIndexed { columnIndex, trace ->
                     if (trace == '.') {
-
-                        //trace can connect exactly two neighbor cells, there can be no ambiguity,
-                        //if yes, put appropriate trace symbol and set anythingFixed to true
-                        val obstacleTop =
-                            (rowIndex - 1 < 0 || currentGrid[rowIndex - 1][columnIndex] == '#')
-                        val obstacleBottom =
-                            (rowIndex + 1 >= currentGrid.size || currentGrid[rowIndex + 1][columnIndex] == '#')
-                        val obstacleLeft =
-                            (columnIndex - 1 < 0 || currentGrid[rowIndex][columnIndex - 1] == '#')
-                        val obstacleRight =
-                            (columnIndex + 1 >= row.size || currentGrid[rowIndex][columnIndex + 1] == '#')
-                        val top = if (obstacleTop) '#' else currentGrid[rowIndex - 1][columnIndex]
-                        val bottom =
-                            if (obstacleBottom) '#' else currentGrid[rowIndex + 1][columnIndex]
-                        val left = if (obstacleLeft) '#' else currentGrid[rowIndex][columnIndex - 1]
-                        val right =
-                            if (obstacleRight) '#' else currentGrid[rowIndex][columnIndex + 1]
-
-                        val connectableFromTop = setOf('.', '|', 'L', 'J')
-                        val connectableFromBottom = setOf('.', '|', 'F', '7')
-                        val connectableFromRight = setOf('.', '-', 'L', 'F')
-                        val connectableFromLeft = setOf('.', '-', 'J', '7')
-
-                        val notConnectableFromBottom = setOf('#', 'L', 'J', '-')
-                        val notConnectableFromTop = setOf('#', 'F', '7', '-')
-                        val notConnectableFromLeft = setOf('#', 'L', 'F', '|')
-                        val notConnectableFromRight = setOf('#', '7', 'J', '|')
-
-                        //at any point we have at most 6 options
-                        //connect left and right (-)
-                        if ((connectableFromLeft.contains(right) && right != '.'
-                            && connectableFromRight.contains(left) && left != '.') ||
-                            (notConnectableFromTop.contains(bottom)
-                                    && notConnectableFromBottom.contains(top)
-                                    && connectableFromLeft.contains(right)
-                                    && connectableFromRight.contains(left))
-                        ) {
-                            currentGrid[rowIndex][columnIndex] = '-'
-                            anythingFixed = true
-                        }
-                        //connect top and bottom (|)
-                        if ((connectableFromTop.contains(bottom) && bottom != '.'
-                            && connectableFromBottom.contains(top) && top != '.') ||
-                            (notConnectableFromRight.contains(left)
-                                    && notConnectableFromLeft.contains(right)
-                                    && connectableFromTop.contains(bottom)
-                                    && connectableFromBottom.contains(top))
-                        ) {
-                            currentGrid[rowIndex][columnIndex] = '|'
-                            anythingFixed = true
-                        }
-                        //connect top and right (L)
-                        if ((connectableFromLeft.contains(right) && right != '.'
-                                    && connectableFromBottom.contains(top) && top != '.') ||
-                            (notConnectableFromTop.contains(bottom)
-                                    && notConnectableFromRight.contains(left)
-                                    && connectableFromLeft.contains(right)
-                                    && connectableFromBottom.contains(top))
-                        ) {
-                            currentGrid[rowIndex][columnIndex] = 'L'
-                            anythingFixed = true
-                        }
-                        //connect top and left (J)
-                        if ((connectableFromRight.contains(left) && left != '.'
-                                    && connectableFromBottom.contains(top) && top != '.') ||
-                            (notConnectableFromTop.contains(bottom)
-                            && notConnectableFromLeft.contains(right)
-                            && connectableFromRight.contains(left)
-                            && connectableFromBottom.contains(top))
-                        ) {
-                            currentGrid[rowIndex][columnIndex] = 'J'
-                            anythingFixed = true
-                        }
-                        //connect bottom and right (F)
-                        if ((connectableFromTop.contains(bottom) && bottom != '.'
-                                    && connectableFromLeft.contains(right) && right != '.') ||
-                            (notConnectableFromRight.contains(left)
-                            && notConnectableFromBottom.contains(top)
-                            && connectableFromTop.contains(bottom)
-                            && connectableFromLeft.contains(right))
-                        ) {
-                            currentGrid[rowIndex][columnIndex] = 'F'
-                            anythingFixed = true
-                        }
-                        //connect bottom and left (7)
-                        if ((connectableFromRight.contains(left) && left != '.'
-                                    && connectableFromTop.contains(bottom) && bottom != '.') ||
-                            (notConnectableFromBottom.contains(top)
-                            && notConnectableFromLeft.contains(right)
-                            && connectableFromRight.contains(left)
-                            && connectableFromTop.contains(bottom))
-                        ) {
-                            currentGrid[rowIndex][columnIndex] = '7'
-                            anythingFixed = true
-                        }
-
+                        anythingFixed = repairTraceAt(currentGrid, rowIndex, columnIndex) || anythingFixed
                     }
                 }
             }
-
         } while (anythingFixed)
+    }
 
-        printGrid(currentGrid)
+    private fun repairTraceAt(currentGrid: Array<CharArray>, rowIndex: Int, columnIndex: Int): Boolean {
+        val row = currentGrid[rowIndex]
+        val top = if (rowIndex == 0 || currentGrid[rowIndex - 1][columnIndex] == '#') '#' else currentGrid[rowIndex - 1][columnIndex]
+        val bottom = if (rowIndex == currentGrid.lastIndex || currentGrid[rowIndex + 1][columnIndex] == '#') '#' else currentGrid[rowIndex + 1][columnIndex]
+        val left = if (columnIndex == 0 || row[columnIndex - 1] == '#') '#' else row[columnIndex - 1]
+        val right = if (columnIndex == row.lastIndex || row[columnIndex + 1] == '#') '#' else row[columnIndex + 1]
 
-        return calculatePrintTime(currentGrid)
+        val connectableFromTop = setOf('.', '|', 'L', 'J')
+        val connectableFromBottom = setOf('.', '|', 'F', '7')
+        val connectableFromRight = setOf('.', '-', 'L', 'F')
+        val connectableFromLeft = setOf('.', '-', 'J', '7')
+        val notConnectableFromBottom = setOf('#', 'L', 'J', '-')
+        val notConnectableFromTop = setOf('#', 'F', '7', '-')
+        val notConnectableFromLeft = setOf('#', 'L', 'F', '|')
+        val notConnectableFromRight = setOf('#', '7', 'J', '|')
+
+        val repairedTrace = when {
+            (connectableFromRight.contains(left) && left != '.' && connectableFromTop.contains(bottom) && bottom != '.') ||
+                (notConnectableFromBottom.contains(top) && notConnectableFromLeft.contains(right) &&
+                    connectableFromRight.contains(left) && connectableFromTop.contains(bottom)) -> '7'
+            (connectableFromTop.contains(bottom) && bottom != '.' && connectableFromLeft.contains(right) && right != '.') ||
+                (notConnectableFromRight.contains(left) && notConnectableFromBottom.contains(top) &&
+                    connectableFromTop.contains(bottom) && connectableFromLeft.contains(right)) -> 'F'
+            (connectableFromRight.contains(left) && left != '.' && connectableFromBottom.contains(top) && top != '.') ||
+                (notConnectableFromTop.contains(bottom) && notConnectableFromLeft.contains(right) &&
+                    connectableFromRight.contains(left) && connectableFromBottom.contains(top)) -> 'J'
+            (connectableFromLeft.contains(right) && right != '.' && connectableFromBottom.contains(top) && top != '.') ||
+                (notConnectableFromTop.contains(bottom) && notConnectableFromRight.contains(left) &&
+                    connectableFromLeft.contains(right) && connectableFromBottom.contains(top)) -> 'L'
+            (connectableFromTop.contains(bottom) && bottom != '.' && connectableFromBottom.contains(top) && top != '.') ||
+                (notConnectableFromRight.contains(left) && notConnectableFromLeft.contains(right) &&
+                    connectableFromTop.contains(bottom) && connectableFromBottom.contains(top)) -> '|'
+            (connectableFromLeft.contains(right) && right != '.' && connectableFromRight.contains(left) && left != '.') ||
+                (notConnectableFromTop.contains(bottom) && notConnectableFromBottom.contains(top) &&
+                    connectableFromLeft.contains(right) && connectableFromRight.contains(left)) -> '-'
+            else -> null
+        } ?: return false
+
+        currentGrid[rowIndex][columnIndex] = repairedTrace
+        return true
     }
 
     private fun printGrid(grid: Array<CharArray>) {
